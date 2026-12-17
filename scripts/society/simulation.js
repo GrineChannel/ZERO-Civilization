@@ -5,13 +5,14 @@ import {militaryDay} from "../military/model.js";
 import {economyDay} from "../economy/model.js";
 import {politicalDay} from "../politics/engine.js";
 import {advanceDay} from "./model.js";
-import {listSocieties,saveSociety} from "./storage.js";
+import {getSocietyOwners,getSociety,saveSociety} from "./storage.js";
 let cursor=0;
 export function tickSocieties(){
  // Process one civilization per invocation to spread CPU cost across ticks.
- const societies=listSocieties();
- if(!societies.length)return;
- cursor%=societies.length;
- const s=societies[cursor++];
+ const owners=getSocietyOwners();
+ if(!owners.length)return;
+ cursor%=owners.length;
+ const s=getSociety(owners[cursor++]);
+ if(!s)return;
  try{advanceDay(s);politicalDay(s);economyDay(s);militaryDay(s);researchDay(s);educationDay(s);familyDay(s);saveSociety(s);}catch(e){console.warn("[ZERO Civ society] "+e);}
 }
