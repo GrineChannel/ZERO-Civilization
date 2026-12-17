@@ -16,7 +16,7 @@ import {recruit,crewStatus} from "./workers/crews.js";
 system.runInterval(processConstruction,20);
 system.runInterval(tickSocieties,1200);
 world.beforeEvents.chatSend.subscribe(event=>{
-  if(!event.message.startsWith("!civ"))return;
+  if(!/^!civ(?:\\s|$)/.test(event.message))return;
   event.cancel=true;
   const player=event.sender,args=event.message.trim().split(/\s+/);
   system.run(()=>{
