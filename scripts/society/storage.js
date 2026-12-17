@@ -11,10 +11,19 @@ function owners(){
   throw Error("Civilization index is invalid; existing data was preserved");
  return [...new Set(ids)];
 }
+function validSociety(s,owner){
+ const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+ const number=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0;
+ if(!object(s)||s.owner!==owner||typeof s.name!=="string"||!s.name.length)return false;
+ if(!object(s.population)||!["children","adults","elders"].every(k=>Number.isSafeInteger(s.population[k])&&s.population[k]>=0))return false;
+ if(!["day","food","housing","morale","health","loyalty","education","security","wealth","birthProgress","ageProgress"].every(k=>number(s[k])))return false;
+ return object(s.policy)&&number(s.policy.tax)&&number(s.policy.foodPriority)
+  &&object(s.culture)&&number(s.culture.tradition)&&number(s.culture.openness)&&Array.isArray(s.events);
+}
 export function getSociety(owner){
  const raw=world.getDynamicProperty(PREFIX+owner);
  if(typeof raw!=="string")return null;
- try{return JSON.parse(raw);}catch{return null;}
+ try{const s=JSON.parse(raw);return validSociety(s,owner)?s:null;}catch{return null;}
 }
 export function foundSociety(player,name){
  if(world.getDynamicProperty(PREFIX+player.id)!==undefined)
