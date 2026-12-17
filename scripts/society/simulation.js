@@ -9,10 +9,13 @@ import {getSocietyOwners,getSociety,saveSociety} from "./storage.js";
 let cursor=0;
 export function tickSocieties(){
  // Process one civilization per invocation to spread CPU cost across ticks.
- const owners=getSocietyOwners();
- if(!owners.length)return;
- cursor%=owners.length;
- const s=getSociety(owners[cursor++]);
- if(!s)return;
- try{advanceDay(s);politicalDay(s);economyDay(s);militaryDay(s);researchDay(s);educationDay(s);familyDay(s);saveSociety(s);}catch(e){console.warn("[ZERO Civ society] "+e);}
+ try{
+  const owners=getSocietyOwners();
+  if(!owners.length)return;
+  cursor%=owners.length;
+  const s=getSociety(owners[cursor++]);
+  if(!s)return;
+  advanceDay(s);politicalDay(s);economyDay(s);militaryDay(s);
+  researchDay(s);educationDay(s);familyDay(s);saveSociety(s);
+ }catch(e){console.warn("[ZERO Civ society] "+e);}
 }
