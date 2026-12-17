@@ -18,4 +18,5 @@ export function foundSociety(player,name){
  return society;
 }
 export function saveSociety(s){world.setDynamicProperty(PREFIX+s.owner,JSON.stringify(s));}
+export function getSocietyOwners(){return owners();}
 export function listSocieties(){return owners().map(getSociety).filter(Boolean);}
