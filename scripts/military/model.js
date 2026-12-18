@@ -36,6 +36,12 @@ export function armyStrength(s,army){
 }
 export function militaryDay(s){
  const m=militaryOf(s),e=economyOf(s);
+ const bounded=v=>Number.isFinite(v)&&v>=0&&v<=100;
+ if(!Number.isFinite(e.treasury)||e.treasury<0||!Number.isFinite(e.stock?.food)||e.stock.food<0||
+    !Array.isArray(m.armies)||!Array.isArray(m.history)||
+    m.armies.some(a=>!a||!Number.isSafeInteger(a.count)||a.count<0||
+      !bounded(a.morale)||!bounded(a.supply)||!bounded(a.experience)))
+  throw Error("Invalid army or supply balances; military update cancelled");
  for(const a of m.armies){
   if(a.count<=0)continue;
   const unit=unitSpec(a.type);if(!unit)continue;
