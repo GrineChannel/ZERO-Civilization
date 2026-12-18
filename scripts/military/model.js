@@ -10,6 +10,11 @@ export function recruitArmy(s,type,count){
  if(!spec)throw Error("Unknown unit type");
  if(!Number.isInteger(count)||count<1||count>100)throw Error("Count must be 1-100");
  if(m.armies.length>=MAX_ARMIES)throw Error("Army limit reached");
+ if(!Number.isFinite(e.treasury)||e.treasury<0||
+    !Number.isSafeInteger(s.population.adults)||s.population.adults<0||
+    !Number.isSafeInteger(m.nextId)||m.nextId<1||m.nextId>=Number.MAX_SAFE_INTEGER||
+    m.armies.some(a=>a.id===m.nextId))
+  throw Error("Invalid recruitment balances or army ID; recruitment cancelled");
  const cost=spec.cost*count;
  if(e.treasury<cost)throw Error("Insufficient treasury");
  // Adults are an abstract population pool: troops are removed from civilian workforce.
