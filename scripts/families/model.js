@@ -47,7 +47,12 @@ export function transferHead(s,houseId){
  const f=familiesOf(s),h=f.houses.find(x=>x.id===houseId);
  if(!h)throw Error("House not found");
  const old=member(f,h.head);
- if(old)old.alive=false;
+ if(old){
+  old.alive=false;
+  const partner=member(f,old.partner);
+  if(partner&&partner.partner===old.id)partner.partner=null;
+  old.partner=null;
+ }
  let next=member(f,h.heir);
  if(!next||!next.alive||next.houseId!==h.id)next=f.members.find(x=>x.houseId===h.id&&x.alive);
  h.head=next?next.id:null;h.heir=null;
