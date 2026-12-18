@@ -1,11 +1,12 @@
 import {UNITS,MAX_ARMIES,clamp} from "./catalog.js";
 import {economyOf} from "../economy/model.js";
+function unitSpec(type){return Object.prototype.hasOwnProperty.call(UNITS,type)?UNITS[type]:undefined;}
 export function militaryOf(s){
  if(!s.military)s.military={nextId:1,armies:[],doctrine:"balanced",technology:0,history:[]};
  return s.military;
 }
 export function recruitArmy(s,type,count){
- const m=militaryOf(s),e=economyOf(s),spec=UNITS[type];
+ const m=militaryOf(s),e=economyOf(s),spec=unitSpec(type);
  if(!spec)throw Error("Unknown unit type");
  if(!Number.isInteger(count)||count<1||count>100)throw Error("Count must be 1-100");
  if(m.armies.length>=MAX_ARMIES)throw Error("Army limit reached");
@@ -22,7 +23,8 @@ export function setDoctrine(s,doctrine){
  militaryOf(s).doctrine=doctrine;
 }
 export function armyStrength(s,army){
- const unit=UNITS[army.type],m=militaryOf(s);
+ const unit=unitSpec(army.type),m=militaryOf(s);
+ if(!unit)return 0;
  const stance=army.stance==="defend"?unit.defense:unit.power;
  const modifier=0.5+army.morale/200+army.supply/200+army.experience/1000;
  return Math.max(0,Math.round(army.count*(stance+m.technology)*modifier));
@@ -31,7 +33,7 @@ export function militaryDay(s){
  const m=militaryOf(s),e=economyOf(s);
  for(const a of m.armies){
   if(a.count<=0)continue;
-  const unit=UNITS[a.type];if(!unit)continue;
+  const unit=unitSpec(a.type);if(!unit)continue;
   const upkeep=Math.ceil(a.count*unit.cost/20);
   if(e.treasury>=upkeep){e.treasury-=upkeep;a.morale=clamp(a.morale+1,0,100);}
   else a.morale=clamp(a.morale-5,0,100);
