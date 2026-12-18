@@ -68,9 +68,10 @@ export function familyDay(s){
  // Periodic bounded prestige/wealth evolution; does not create population or remove adults.
  if(s.day%10!==0)return;
  const specialists=educationOf(s).people;
+ const skilledNames=new Set(specialists.filter(p=>p.skill>=30).map(p=>p.name));
  for(const h of f.houses){
   const active=f.members.filter(m=>m.houseId===h.id&&m.alive);
-  const expertise=active.filter(m=>specialists.some(p=>p.name===m.name&&p.skill>=30)).length;
+  const expertise=active.filter(m=>skilledNames.has(m.name)).length;
   h.wealth=clamp(h.wealth+active.length*2+expertise*3,0,100000);
   h.prestige=clamp(h.prestige+(expertise?1:0),0,100);
  }
