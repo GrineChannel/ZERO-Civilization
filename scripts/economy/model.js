@@ -17,7 +17,13 @@ export function createEnterprise(s,type){
 export function trade(s,good,amount,action){
  const e=economyOf(s);if(!GOODS.includes(good))throw Error("Unknown good");
  if(!Number.isInteger(amount)||amount<1||amount>1000)throw Error("Amount must be 1-1000");
- const value=e.prices[good]*amount;
+ const price=e.prices?.[good],stock=e.stock?.[good];
+ if(!Number.isFinite(price)||price<=0||!Number.isFinite(stock)||stock<0||
+    !Number.isFinite(e.treasury)||e.treasury<0)
+  throw Error("Invalid market balances; trade cancelled");
+ const value=price*amount;
+ if(!Number.isFinite(value)||!Number.isFinite(stock+amount)||!Number.isFinite(e.treasury+value))
+  throw Error("Trade exceeds numeric limits");
  if(action==="buy"){
    if(e.treasury<value)throw Error("Not enough treasury");
    e.treasury-=value;e.stock[good]+=amount;
