@@ -77,7 +77,8 @@ export function familyDay(s){
 }
 export function nominateRuler(s,houseId){
  const f=familiesOf(s),h=f.houses.find(x=>x.id===houseId),p=politicsOf(s);
- if(!h||!h.head)throw Error("House has no head");
+ const head=h?member(f,h.head):null;
+ if(!h||!head||!head.alive||head.houseId!==h.id)throw Error("House must have a living head belonging to that house");
  if(!["monarchy","empire"].includes(p.government))throw Error("Dynastic ruler only available in monarchy or empire");
  p.dynastyHouseId=h.id;p.dynastyRulerMemberId=h.head;
  return h;
