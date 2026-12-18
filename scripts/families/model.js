@@ -12,7 +12,7 @@ export function foundHouse(s,name,founder){
  if(!validName(name)||!validName(founder))throw Error("Names: 1-24 letters, digits, - or _");
  if(f.houses.length>=MAX_HOUSES||f.members.length>=MAX_MEMBERS)throw Error("Family limit reached");
  if(f.houses.some(h=>h.name.toLowerCase()===name.toLowerCase()))throw Error("House name already exists");
- if(f.members.length>=s.population.adults)throw Error("Not enough adult residents");
+ if(f.members.filter(m=>m.alive).length>=s.population.adults)throw Error("Not enough adult residents");
  const person={id:f.nextMemberId++,name:founder,houseId:f.nextHouseId,parents:[],partner:null,profession:null,alive:true};
  const house={id:f.nextHouseId++,name,head:person.id,heir:null,wealth:100,prestige:10,tradition:"general"};
  f.members.push(person);f.houses.push(house);record(f,s.day,"House "+name+" founded");return house;
@@ -22,7 +22,7 @@ export function addRelative(s,houseId,name,parentId){
  if(!h)throw Error("House not found");
  if(!validName(name))throw Error("Invalid member name");
  if(f.members.length>=MAX_MEMBERS)throw Error("Member limit reached");
- if(f.members.length>=s.population.adults)throw Error("Not enough adult residents");
+ if(f.members.filter(m=>m.alive).length>=s.population.adults)throw Error("Not enough adult residents");
  const parent=parentId?member(f,parentId):null;
  if(parentId&&(!parent||!parent.alive||parent.houseId!==houseId))throw Error("Parent must be a living house member");
  const p={id:f.nextMemberId++,name,houseId,parents:parent?[parent.id]:[],partner:null,profession:null,alive:true};
