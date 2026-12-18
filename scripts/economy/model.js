@@ -1,10 +1,11 @@
 import {GOODS,INDUSTRIES,MAX_ENTERPRISES,clamp} from "./catalog.js";
+function industry(type){return Object.prototype.hasOwnProperty.call(INDUSTRIES,type)?INDUSTRIES[type]:undefined;}
 export function economyOf(s){
  if(!s.economy)s.economy={treasury:1000,currency:"CIV",prices:{food:5,wood:8,stone:10,ore:14,tools:25},stock:{food:100,wood:40,stone:30,ore:10,tools:5},enterprises:[],bank:{deposits:0,loans:0},inflation:0,history:[]};
  return s.economy;
 }
 export function createEnterprise(s,type){
- const e=economyOf(s);const spec=INDUSTRIES[type];
+ const e=economyOf(s);const spec=industry(type);
  if(!spec)throw Error("Unknown industry");
  if(e.enterprises.length>=MAX_ENTERPRISES)throw Error("Enterprise limit reached");
  const cost=100;if(e.treasury<cost)throw Error("Treasury needs 100");
@@ -30,7 +31,7 @@ export function economyDay(s){
  const e=economyOf(s);const adults=s.population.adults;
  let workers=adults;
  for(const business of e.enterprises){
-  const spec=INDUSTRIES[business.type];
+  const spec=industry(business.type);
   if(!spec||!business.enabled||workers<spec.workers)continue;
   if(Object.entries(spec.input).some(([good,n])=>e.stock[good]<n))continue;
   workers-=spec.workers;
