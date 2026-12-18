@@ -28,7 +28,7 @@ export function educationDay(s){
  const academy=institutions.some(i=>i.active&&i.type==="academy");
  const count=Math.min(ed.people.length,Math.max(0,s.population.adults));
  for(let i=0;i<count;i++){
-  const p=ed.people[i],mentor=ed.people.find(x=>x.id===p.mentor&&x.profession===p.profession&&x.skill>p.skill);
+  const p=ed.people[i],mentor=ed.people.find(x=>x.id===p.mentor&&x.id!==p.id&&x.profession===p.profession&&x.skill>=30&&x.skill>p.skill);
   const bonus=mentor?2:0;
   const training=schools?1:0;
   const specialized=academy&&(p.profession==="soldier"||p.profession==="scholar")?1:0;
