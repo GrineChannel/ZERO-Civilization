@@ -13,7 +13,7 @@ function relation(data,a,b){
 export function propose(from,to,type){
  if(from===to)throw Error("Cannot negotiate with yourself");
  requireCiv(from);requireCiv(to);
- if(!TREATIES[type])throw Error("Unknown treaty: "+Object.keys(TREATIES).join(", "));
+ if(!Object.prototype.hasOwnProperty.call(TREATIES,type))throw Error("Unknown treaty: "+Object.keys(TREATIES).join(", "));
  const data=loadDiplomacy();
  if(data.proposals.length>=MAX_PROPOSALS)throw Error("Proposal limit reached");
  if(data.proposals.some(p=>p.from===from&&p.to===to&&p.type===type))throw Error("Proposal already pending");
@@ -26,6 +26,7 @@ export function respond(owner,id,accept){
  if(index<0)throw Error("Incoming proposal not found");
  const p=data.proposals[index];
  if(accept){
+  if(!Object.prototype.hasOwnProperty.call(TREATIES,p.type))throw Error("Unknown saved treaty type; reject this proposal");
   if(data.treaties.some(t=>pairKey(t.a,t.b)===pairKey(p.from,p.to)&&t.type===p.type))
    throw Error("Treaty already active; reject the remaining proposal");
   if(data.treaties.length>=MAX_PROPOSALS)throw Error("Treaty limit reached");
