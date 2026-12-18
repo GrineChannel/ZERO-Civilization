@@ -3,6 +3,18 @@ import {familiesOf,foundHouse,addRelative,setHeir,marry,transferHead,nominateRul
 function positive(v){const n=Number(v);if(!Number.isSafeInteger(n)||n<1)throw Error("Expected positive numeric ID");return n;}
 export function familyCommand(player,args){
  if(!["families","house","relative","heir","marry","succession","dynasty"].includes(args[1]))return false;
+ const usage={
+  families:["!civ families",2,2],
+  house:["!civ house <house_name> <founder_name>",4,4],
+  relative:["!civ relative <house_id> <name> [parent_id]",4,5],
+  heir:["!civ heir <house_id> <member_id>",4,4],
+  marry:["!civ marry <member_id> <member_id>",4,4],
+  succession:["!civ succession <house_id>",3,3],
+  dynasty:["!civ dynasty <house_id>",3,3]
+ }[args[1]];
+ if(args.length<usage[1]||args.length>usage[2]){
+  player.sendMessage("§eUsage: "+usage[0]);return true;
+ }
  const s=getSociety(player.id);
  if(!s){player.sendMessage("§eFound a civilization first");return true;}
  const f=familiesOf(s),cmd=args[1];
