@@ -26,6 +26,8 @@ export function respond(owner,id,accept){
  if(index<0)throw Error("Incoming proposal not found");
  const p=data.proposals[index];
  if(accept){
+  if(data.treaties.some(t=>pairKey(t.a,t.b)===pairKey(p.from,p.to)&&t.type===p.type))
+   throw Error("Treaty already active; reject the remaining proposal");
   if(data.treaties.length>=MAX_PROPOSALS)throw Error("Treaty limit reached");
   if(!getSociety(p.from)||!getSociety(p.to))throw Error("Civilization missing");
   data.treaties.push({a:p.from,b:p.to,type:p.type});
