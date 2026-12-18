@@ -24,8 +24,8 @@ export function assignMentor(s,studentId,mentorId){
 }
 export function educationDay(s){
  const ed=educationOf(s),institutions=researchOf(s).institutions;
- const schools=institutions.filter(i=>i.active&&(i.type==="school"||i.type==="university")).length;
- const academy=institutions.some(i=>i.active&&i.type==="academy");
+ const schools=institutions.filter(i=>i.active&&i.operatingDay===s.day&&(i.type==="school"||i.type==="university")).length;
+ const academy=institutions.some(i=>i.active&&i.operatingDay===s.day&&i.type==="academy");
  const count=Math.min(ed.people.length,Math.max(0,s.population.adults));
  for(let i=0;i<count;i++){
   const p=ed.people[i],mentor=ed.people.find(x=>x.id===p.mentor&&x.id!==p.id&&x.profession===p.profession&&x.skill>=30&&x.skill>p.skill);
