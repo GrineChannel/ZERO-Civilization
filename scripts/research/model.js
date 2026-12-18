@@ -27,9 +27,11 @@ export function researchDay(s){
  let workers=Math.max(0,s.population.adults);
  let points=0,education=0;
  for(const item of r.institutions){
+  item.operatingDay=null;
   const spec=entry(INSTITUTIONS,item.type);
   if(!spec||!item.active||workers<spec.staff||e.treasury<spec.upkeep)continue;
   workers-=spec.staff;e.treasury-=spec.upkeep;
+  item.operatingDay=s.day;
   points+=spec.points;education+=spec.education;
  }
  s.education=Math.min(100,s.education+education);
