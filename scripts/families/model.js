@@ -56,6 +56,9 @@ export function transferHead(s,houseId){
  let next=member(f,h.heir);
  if(!next||!next.alive||next.houseId!==h.id)next=f.members.find(x=>x.houseId===h.id&&x.alive);
  h.head=next?next.id:null;h.heir=null;
+ // Keep the selected dynasty identity consistent with its current house head.
+ if(s.politics&&s.politics.dynastyHouseId===h.id)
+  s.politics.dynastyRulerMemberId=h.head;
  if(next){h.prestige=clamp(h.prestige+2,0,100);record(f,s.day,"House "+h.name+" inherited by "+next.name);}
  else record(f,s.day,"House "+h.name+" has no living successor");
  return next;
