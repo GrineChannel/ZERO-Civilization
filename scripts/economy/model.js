@@ -35,6 +35,11 @@ export function trade(s,good,amount,action){
 }
 export function economyDay(s){
  const e=economyOf(s);const adults=s.population.adults;
+ const tax=s.politics?.laws?.tax??s.policy.tax;
+ if(!Number.isSafeInteger(adults)||adults<0||!Number.isFinite(tax)||tax<0||
+    !Number.isFinite(e.treasury)||e.treasury<0||
+    !GOODS.every(g=>Number.isFinite(e.stock?.[g])&&e.stock[g]>=0&&Number.isFinite(e.prices?.[g])&&e.prices[g]>0))
+  throw Error("Invalid economy balances; daily update cancelled");
  let workers=adults;
  for(const business of e.enterprises){
   const spec=industry(business.type);
@@ -45,7 +50,6 @@ export function economyDay(s){
   for(const [good,n] of Object.entries(spec.output))e.stock[good]=clamp(e.stock[good]+n,0,100000);
  }
  // State tax revenue comes from employed adults; avoids duplicating society wealth accounting.
- const tax=s.politics?.laws?.tax??s.policy.tax;
  e.treasury=clamp(e.treasury+Math.floor((adults-workers)*tax/10),0,100000000);
  // Simple price response to scarcity; bounded to avoid runaway values.
  for(const good of GOODS){
