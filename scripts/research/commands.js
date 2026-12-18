@@ -15,7 +15,7 @@ export function researchCommand(player,args){
   player.sendMessage(Object.keys(TECHNOLOGIES).map(k=>k+(r.unlocked.includes(k)?" [done]":"")).join(" | "));
  }else{
   player.sendMessage("§6Education "+s.education+" | Focus "+(r.focus||"none")+" | Progress "+(r.focus?(r.progress[r.focus]||0)+"/"+TECHNOLOGIES[r.focus].cost:"-"));
-  player.sendMessage("Institutions: "+(r.institutions.map(i=>"#"+i.id+" "+i.type).join(", ")||"none"));
+  player.sendMessage("Institutions: "+(r.institutions.map(i=>"#"+i.id+" "+i.type+" ["+(!i.active?"disabled":i.operatingDay===s.day?"operated today":i.operatingDay===null?"not operating":"pending daily update")+"]").join(", ")||"none"));
  }
  return true;
 }
