@@ -18,10 +18,12 @@ export function crewStatus(owner){
 // Autonomous job assignment and rest: virtual workforce only.
 export function assignCrews(jobs) {
   const crews=getCrews();let changed=false;
+  const assigned=new Set();
   for(const c of crews) {
     if(c.energy<25){c.energy=Math.min(100,c.energy+15);c.task=null;changed=true;continue;}
     const candidates=jobs.filter(j=>j.owner===c.owner && j.status!=="done" && j.status!=="blocked");
-    const target=candidates[0];
+    const target=candidates.find(j=>!assigned.has(j.id));
+    if(target)assigned.add(target.id);
     const task=target?target.id:null;
     if(c.task!==task){c.task=task;changed=true;}
     if(!target){c.energy=Math.min(100,c.energy+10);changed=true;}
