@@ -5,7 +5,8 @@ import {assignCrews,finishWork} from "../workers/crews.js";
 // Virtual crews assign themselves to player-owned jobs and rest when exhausted.
 // Physical NPCs, logistics and navigation are not implemented yet.
 export function processConstruction(){
-  const jobs=readJobs();
+  let jobs;
+  try{jobs=readJobs();}catch(e){console.warn("[ZERO Civ] construction queue: "+e);return;}
   const crews=assignCrews(jobs);
   let changed=false;
   for(const job of jobs){
