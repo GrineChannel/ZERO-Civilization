@@ -79,11 +79,20 @@ export function enqueue(player,blueprintId) {
   const job={id:Date.now().toString(36)+Math.floor(Math.random()*10000),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
   jobs.push(job);
   const encodedJobs=encodeJobs(jobs,24000);
+  const previousResources=world.getDynamicProperty(RESOURCE_KEY);
   // Charge only after validation.
   for(const [key,cost] of Object.entries(blueprint.costs)) stock[key]-=cost;
   all[player.id]=stock;
   world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
-  world.setDynamicProperty(KEY,encodedJobs);
+  try{world.setDynamicProperty(KEY,encodedJobs);}
+  catch(error){
+    try{world.setDynamicProperty(RESOURCE_KEY,previousResources);}
+    catch(rollbackError){
+      console.warn("[ZERO Civ] material rollback failed: "+rollbackError);
+      throw Error("Construction save and material refund failed; inspect world storage before retrying");
+    }
+    throw Error("Construction was not saved; materials restored: "+String(error));
+  }
   return job;
 }
 
