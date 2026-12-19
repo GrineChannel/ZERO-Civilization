@@ -7,7 +7,8 @@ import {assignCrews,finishWork} from "../workers/crews.js";
 export function processConstruction(){
   let jobs;
   try{jobs=readJobs();}catch(e){console.warn("[ZERO Civ] construction queue: "+e);return;}
-  const crews=assignCrews(jobs);
+  let crews;
+  try{crews=assignCrews(jobs);}catch(e){console.warn("[ZERO Civ] crews: "+e);return;}
   let changed=false;
   for(const job of jobs){
     if(job.status==="done"||job.status==="blocked")continue;
