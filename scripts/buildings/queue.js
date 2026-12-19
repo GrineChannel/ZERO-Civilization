@@ -17,13 +17,16 @@ export function grantStarterResources(player) {
   return true;
 }
 export function enqueue(player,blueprintId) {
-  const blueprint=BLUEPRINTS[blueprintId];
+  const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,blueprintId)?BLUEPRINTS[blueprintId]:null;
   if(!blueprint) throw Error("Unknown building");
   const jobs=readJobs();
   if(jobs.length>=30) throw Error("Construction queue full");
   const all=JSON.parse(world.getDynamicProperty(RESOURCE_KEY)||"{}");
   const stock=all[player.id]||{wood:0,stone:0};
-  for(const [key,cost] of Object.entries(blueprint.costs)) if((stock[key]||0)<cost) throw Error("Insufficient "+key);
+  for(const [key,cost] of Object.entries(blueprint.costs)) {
+    if(!Number.isFinite(stock[key])||stock[key]<0) throw Error("Invalid building stock: "+key);
+    if(stock[key]<cost) throw Error("Insufficient "+key);
+  }
   const p=player.location;
   const x=Math.floor(p.x)+3,z=Math.floor(p.z)+3,y=Math.floor(p.y)-1;
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
