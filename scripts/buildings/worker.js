@@ -10,17 +10,19 @@ export function processConstruction(){
   let crews;
   try{crews=assignCrews(jobs);}catch(e){console.warn("[ZERO Civ] crews: "+e);return;}
   let changed=false;
+  const wait=(job,reason)=>{if(job.waitReason!==reason){job.waitReason=reason;changed=true;}};
   for(const job of jobs){
     if(job.status==="done"||job.status==="blocked")continue;
     const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,job.blueprintId)?BLUEPRINTS[job.blueprintId]:null;
     if(!blueprint){job.blockedReason="Unknown blueprint";job.status="blocked";changed=true;continue;}
     const workers=crews.filter(c=>c.task===job.id && c.energy>=25);
-    if(!workers.length){if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
+    if(!workers.length){if(job.waitReason){delete job.waitReason;changed=true;}if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
     const next=blueprint.blocks[job.progress];
     if(!next){job.status="done";changed=true;continue;}
     let block;
-    try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{continue;}
-    if(!block)continue;
+    try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{wait(job,"Block unavailable; approach the site and check world bounds");continue;}
+    if(!block){wait(job,"Block unavailable; approach the site and check world bounds");continue;}
+    if(job.waitReason){delete job.waitReason;changed=true;}
     if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.blockedReason="Obstruction "+block.typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
     try{
       block.setType(next.type);
