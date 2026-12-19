@@ -20,12 +20,21 @@ export function readJobs() {
   return data;
 }
 export function saveJobs(jobs) {world.setDynamicProperty(KEY,JSON.stringify(jobs));}
+function readResourceMap(){
+ const raw=world.getDynamicProperty(RESOURCE_KEY);
+ if(raw===undefined)return {};
+ if(typeof raw!=="string")throw Error("Invalid material storage type; existing stock preserved");
+ let data;
+ try{data=JSON.parse(raw);}catch{throw Error("Material storage unreadable; existing stock preserved");}
+ if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Invalid material storage; existing stock preserved");
+ return data;
+}
 export function resources(owner) {
-  try {const data=JSON.parse(world.getDynamicProperty(RESOURCE_KEY)||"{}");return data[owner]||{wood:0,stone:0};} catch{return {wood:0,stone:0};}
+  const data=readResourceMap();return data[owner]||{wood:0,stone:0};
 }
 export function grantStarterResources(player) {
-  const all=JSON.parse(world.getDynamicProperty(RESOURCE_KEY)||"{}");
-  if(all[player.id]) return false;
+  const all=readResourceMap();
+  if(Object.prototype.hasOwnProperty.call(all,player.id)) return false;
   all[player.id]={wood:100,stone:50};
   world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
   return true;
@@ -35,7 +44,7 @@ export function enqueue(player,blueprintId) {
   if(!blueprint) throw Error("Unknown building");
   const jobs=readJobs();
   if(jobs.length>=30) throw Error("Construction queue full");
-  const all=JSON.parse(world.getDynamicProperty(RESOURCE_KEY)||"{}");
+  const all=readResourceMap();
   const stock=all[player.id]||{wood:0,stone:0};
   for(const [key,cost] of Object.entries(blueprint.costs)) {
     if(!Number.isFinite(stock[key])||stock[key]<0) throw Error("Invalid building stock: "+key);
