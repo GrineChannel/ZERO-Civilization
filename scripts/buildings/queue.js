@@ -3,7 +3,13 @@ import { BLUEPRINTS } from "./blueprints.js";
 const KEY="zero:civ:build_jobs";
 const RESOURCE_KEY="zero:civ:resources";
 export function readJobs() {
-  try { const data=JSON.parse(world.getDynamicProperty(KEY)||"[]");return Array.isArray(data)?data:[]; } catch {return [];}
+  const raw=world.getDynamicProperty(KEY);
+  if(raw===undefined)return [];
+  if(typeof raw!=="string")throw Error("Invalid construction queue type; existing jobs preserved");
+  let data;
+  try{data=JSON.parse(raw);}catch{throw Error("Construction queue unreadable; existing jobs preserved");}
+  if(!Array.isArray(data))throw Error("Invalid construction queue; existing jobs preserved");
+  return data;
 }
 export function saveJobs(jobs) {world.setDynamicProperty(KEY,JSON.stringify(jobs));}
 export function resources(owner) {
