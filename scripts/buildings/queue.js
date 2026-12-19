@@ -19,6 +19,13 @@ export function readJobs() {
   }
   return data;
 }
+export function clearCompletedJobs(owner) {
+  const jobs=readJobs();
+  const remaining=jobs.filter(job=>job.owner!==owner||job.status!=="done");
+  const removed=jobs.length-remaining.length;
+  if(removed)saveJobs(remaining);
+  return removed;
+}
 export function saveJobs(jobs) {world.setDynamicProperty(KEY,JSON.stringify(jobs));}
 function readResourceMap(){
  const raw=world.getDynamicProperty(RESOURCE_KEY);
