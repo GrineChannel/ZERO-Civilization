@@ -73,3 +73,16 @@ export function enqueue(player,blueprintId) {
   jobs.push(job);saveJobs(jobs);
   return job;
 }
+
+export function resumeJob(owner,id) {
+  if(typeof id!=="string"||!id.length)throw Error("Use !civ resume <job-id>");
+  const jobs=readJobs();
+  const job=jobs.find(j=>j.owner===owner&&j.id===id);
+  if(!job)throw Error("Job not found");
+  if(job.status!=="blocked")throw Error("Only blocked jobs can resume");
+  if(!Object.prototype.hasOwnProperty.call(BLUEPRINTS,job.blueprintId))throw Error("Unknown building");
+  if(job.progress>=BLUEPRINTS[job.blueprintId].blocks.length)throw Error("Invalid construction progress");
+  job.status="queued";
+  saveJobs(jobs);
+  return job;
+}
