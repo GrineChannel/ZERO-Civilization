@@ -13,7 +13,7 @@ export function processConstruction(){
   for(const job of jobs){
     if(job.status==="done"||job.status==="blocked")continue;
     const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,job.blueprintId)?BLUEPRINTS[job.blueprintId]:null;
-    if(!blueprint){job.status="blocked";changed=true;continue;}
+    if(!blueprint){job.blockedReason="Unknown blueprint";job.status="blocked";changed=true;continue;}
     const workers=crews.filter(c=>c.task===job.id && c.energy>=25);
     if(!workers.length){if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
     const next=blueprint.blocks[job.progress];
@@ -21,7 +21,7 @@ export function processConstruction(){
     let block;
     try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{continue;}
     if(!block)continue;
-    if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.status="blocked";changed=true;continue;}
+    if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.blockedReason="Obstruction "+block.typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
     try{
       block.setType(next.type);
       job.progress++;
