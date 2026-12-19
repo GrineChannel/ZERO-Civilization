@@ -11,15 +11,14 @@ export function processConstruction(){
   let changed=false;
   for(const job of jobs){
     if(job.status==="done"||job.status==="blocked")continue;
-    const blueprint=BLUEPRINTS[job.blueprintId];
+    const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,job.blueprintId)?BLUEPRINTS[job.blueprintId]:null;
     if(!blueprint){job.status="blocked";changed=true;continue;}
     const workers=crews.filter(c=>c.task===job.id && c.energy>=25);
     if(!workers.length){if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
     const next=blueprint.blocks[job.progress];
     if(!next){job.status="done";changed=true;continue;}
-    const dimension=world.getDimension(job.dimension);
     let block;
-    try{block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{continue;}
+    try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{continue;}
     if(!block)continue;
     if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.status="blocked";changed=true;continue;}
     try{
