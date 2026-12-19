@@ -1,7 +1,13 @@
 import {world} from "@minecraft/server";
 const KEY="zero:civ:crews";
 export function getCrews() {
-  try {const v=JSON.parse(world.getDynamicProperty(KEY)||"[]");return Array.isArray(v)?v:[];} catch{return [];}
+  const raw=world.getDynamicProperty(KEY);
+  if(raw===undefined)return [];
+  if(typeof raw!=="string")throw Error("Invalid crew storage type; existing crews preserved");
+  let crews;
+  try{crews=JSON.parse(raw);}catch{throw Error("Crew data unreadable; existing crews preserved");}
+  if(!Array.isArray(crews))throw Error("Invalid crew data; existing crews preserved");
+  return crews;
 }
 function save(crews){world.setDynamicProperty(KEY,JSON.stringify(crews));}
 export function recruit(player) {
