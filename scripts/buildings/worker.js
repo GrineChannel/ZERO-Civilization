@@ -27,7 +27,7 @@ export function processConstruction(){
       job.progress++;
       job.status=job.progress>=blueprint.blocks.length?"done":"building";
       changed=true;
-      finishWork(crews,workers[0].id);
+      finishWork(crews,workers[0].id,job.status==="done");
     }catch(e){console.warn("[ZERO Civ] construction: "+e);}
   }
   if(changed)saveJobs(jobs);
