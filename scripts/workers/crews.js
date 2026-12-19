@@ -7,6 +7,17 @@ export function getCrews() {
   let crews;
   try{crews=JSON.parse(raw);}catch{throw Error("Crew data unreadable; existing crews preserved");}
   if(!Array.isArray(crews))throw Error("Invalid crew data; existing crews preserved");
+  const ids=new Set();
+  for(const c of crews){
+    if(!c||!Number.isSafeInteger(c.id)||c.id<1||c.id>=Number.MAX_SAFE_INTEGER||ids.has(c.id)||
+       typeof c.owner!=="string"||!c.owner.length||c.role!=="builder"||
+       !Number.isInteger(c.skill)||c.skill<1||c.skill>10||
+       !Number.isSafeInteger(c.xp)||c.xp<0||
+       !Number.isFinite(c.energy)||c.energy<0||c.energy>100||
+       !(c.task===null||(typeof c.task==="string"&&c.task.length>0)))
+      throw Error("Invalid crew record; existing crews preserved");
+    ids.add(c.id);
+  }
   return crews;
 }
 function save(crews){world.setDynamicProperty(KEY,JSON.stringify(crews));}
