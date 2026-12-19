@@ -10,7 +10,7 @@ import {tickSocieties} from "./society/simulation.js";
 import {societyCommand} from "./society/commands.js";
 import {world,system} from "@minecraft/server";
 import {BLUEPRINTS} from "./buildings/blueprints.js";
-import {enqueue,readJobs,resources,grantStarterResources,clearCompletedJobs} from "./buildings/queue.js";
+import {enqueue,readJobs,resources,grantStarterResources,clearCompletedJobs,resumeJob} from "./buildings/queue.js";
 import {processConstruction} from "./buildings/worker.js";
 import {recruit,crewStatus} from "./workers/crews.js";
 system.runInterval(processConstruction,20);
@@ -40,12 +40,15 @@ world.beforeEvents.chatSend.subscribe(event=>{
         player.sendMessage("§aQueued "+job.blueprintId+" at "+job.x+", "+job.y+", "+job.z);
       }else if(args[1]==="jobs"){
         const jobs=readJobs().filter(j=>j.owner===player.id);
-        player.sendMessage(jobs.length?jobs.map(j=>j.blueprintId+": "+j.status+" ("+j.progress+"/"+BLUEPRINTS[j.blueprintId].blocks.length+")").join("\n"):"No jobs");
+        player.sendMessage(jobs.length?jobs.map(j=>j.id+" "+j.blueprintId+": "+j.status+" ("+j.progress+"/"+BLUEPRINTS[j.blueprintId].blocks.length+")").join("\n"):"No jobs");
+      }else if(args[1]==="resume"){
+        const job=resumeJob(player.id,args[2]);
+        player.sendMessage("§aResumed "+job.id+". Clear the obstruction before work continues.");
       }else if(args[1]==="clearjobs"){
         player.sendMessage("§aCompleted jobs cleared: "+clearCompletedJobs(player.id));
       }else if(args[1]==="stock"){
         const r=resources(player.id);player.sendMessage("Wood: "+r.wood+" | Stone: "+r.stone);
-      }else player.sendMessage("§6!civ found <name> | society | events | politics | government | laws | law | claim | land | economy | market | enterprise | trade | army | recruitarmy | doctrine | diplomacy | civs | propose | accept | reject | relations | breaktreaty | research | institution | technologies | focus | education | specialists | train | mentor | families | house | relative | heir | marry | succession | dynasty | start | recruit | crew | build hut | jobs | clearjobs | stock");
+      }else player.sendMessage("§6!civ found <name> | society | events | politics | government | laws | law | claim | land | economy | market | enterprise | trade | army | recruitarmy | doctrine | diplomacy | civs | propose | accept | reject | relations | breaktreaty | research | institution | technologies | focus | education | specialists | train | mentor | families | house | relative | heir | marry | succession | dynasty | start | recruit | crew | build hut | jobs | resume <job-id> | clearjobs | stock");
     }catch(e){player.sendMessage("§c"+String(e));}
   });
 });
