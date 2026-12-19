@@ -82,6 +82,7 @@ export function resumeJob(owner,id) {
   if(job.status!=="blocked")throw Error("Only blocked jobs can resume");
   if(!Object.prototype.hasOwnProperty.call(BLUEPRINTS,job.blueprintId))throw Error("Unknown building");
   if(job.progress>=BLUEPRINTS[job.blueprintId].blocks.length)throw Error("Invalid construction progress");
+  delete job.blockedReason;
   job.status="queued";
   saveJobs(jobs);
   return job;
