@@ -7,7 +7,7 @@ export function claim(player){
  const pos=chunkAt(player.location),dimension=player.dimension.id;
  const key=cellKey(dimension,pos.x,pos.z),map=loadTerritory();
  if(map[key])throw Error("This chunk is already claimed");
- const own=territoriesFor(player.id);
+ const own=Object.values(map).filter(cell=>cell.owner===player.id);
  if(own.length>=64)throw Error("Civilization territory limit: 64 chunks");
  if(own.length){
    const connected=neighbors(pos.x,pos.z).some(([x,z])=>map[cellKey(dimension,x,z)]?.owner===player.id);
