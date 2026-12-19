@@ -43,7 +43,7 @@ export function assignCrews(jobs) {
     if(target)assigned.add(target.id);
     const task=target?target.id:null;
     if(c.task!==task){c.task=task;changed=true;}
-    if(!target){c.energy=Math.min(100,c.energy+10);changed=true;}
+    if(!target&&c.energy<100){c.energy=Math.min(100,c.energy+10);changed=true;}
   }
   if(changed) save(crews);
   return crews;
