@@ -38,11 +38,18 @@ export function processConstruction(){
     if(!worker){if(job.waitReason){delete job.waitReason;changed=true;}if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
     try{
       block.setType(next.type);
-      job.progress++;
-      job.status=job.progress>=blueprint.blocks.length?"done":"building";
+    }catch(e){
+      job.status="blocked";
+      job.blockedReason="Placement failed for "+next.type+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z)+"; inspect site then use !civ resume "+job.id;
       changed=true;
-      finishWork(crews,worker.id,job.status==="done");
-    }catch(e){console.warn("[ZERO Civ] construction: "+e);}
+      console.warn("[ZERO Civ] placement: "+e);
+      continue;
+    }
+    job.progress++;
+    job.status=job.progress>=blueprint.blocks.length?"done":"building";
+    changed=true;
+    try{finishWork(crews,worker.id,job.status==="done");}
+    catch(e){console.warn("[ZERO Civ] crew accounting after placement: "+e);}
   }
   if(changed)saveJobs(jobs);
 }
