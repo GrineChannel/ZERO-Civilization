@@ -27,10 +27,15 @@ function readResourceMap(){
  let data;
  try{data=JSON.parse(raw);}catch{throw Error("Material storage unreadable; existing stock preserved");}
  if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Invalid material storage; existing stock preserved");
+ for(const stock of Object.values(data)){
+  if(!stock||typeof stock!=="object"||Array.isArray(stock)||
+     !["wood","stone"].every(k=>Number.isFinite(stock[k])&&stock[k]>=0))
+   throw Error("Invalid material stock record; existing stock preserved");
+ }
  return data;
 }
 export function resources(owner) {
-  const data=readResourceMap();return data[owner]||{wood:0,stone:0};
+  const data=readResourceMap();return Object.prototype.hasOwnProperty.call(data,owner)?data[owner]:{wood:0,stone:0};
 }
 export function grantStarterResources(player) {
   const all=readResourceMap();
