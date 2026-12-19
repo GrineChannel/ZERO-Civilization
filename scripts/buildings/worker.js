@@ -21,6 +21,14 @@ export function processConstruction(){
     if(!block){wait(job,"Block unavailable; approach the site and check world bounds");continue;}
     if(job.waitReason){delete job.waitReason;changed=true;}
     if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.blockedReason="Obstruction "+block.typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
+    // Reconcile one already-matching block per job per update.
+    // A prior placement may have succeeded before queue persistence failed.
+    if(block.typeId===next.type){
+      job.progress++;
+      job.status=job.progress>=blueprint.blocks.length?"done":"building";
+      changed=true;
+      continue;
+    }
     ready.set(job.id,{block,next});
   }
   let crews;
