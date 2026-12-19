@@ -40,7 +40,7 @@ world.beforeEvents.chatSend.subscribe(event=>{
         player.sendMessage("§aQueued "+job.blueprintId+" at "+job.x+", "+job.y+", "+job.z);
       }else if(args[1]==="jobs"){
         const jobs=readJobs().filter(j=>j.owner===player.id);
-        player.sendMessage(jobs.length?jobs.map(j=>j.id+" "+j.blueprintId+": "+j.status+" ("+j.progress+"/"+(Object.prototype.hasOwnProperty.call(BLUEPRINTS,j.blueprintId)?BLUEPRINTS[j.blueprintId].blocks.length:"?")+")"+(j.status==="blocked"?" — "+(typeof j.blockedReason==="string"?j.blockedReason:"Reason unavailable; inspect the site"):"")).join("\n"):"No jobs");
+        player.sendMessage(jobs.length?jobs.map(j=>j.id+" "+j.blueprintId+": "+j.status+" ("+j.progress+"/"+(Object.prototype.hasOwnProperty.call(BLUEPRINTS,j.blueprintId)?BLUEPRINTS[j.blueprintId].blocks.length:"?")+")"+(j.status==="blocked"?" — "+(typeof j.blockedReason==="string"?j.blockedReason:"Reason unavailable; inspect the site"):"")+(typeof j.waitReason==="string"?" — "+j.waitReason:"")).join("\n"):"No jobs");
       }else if(args[1]==="resume"){
         const job=resumeJob(player.id,args[2]);
         player.sendMessage("§aResumed "+job.id+". Clear the obstruction before work continues.");
