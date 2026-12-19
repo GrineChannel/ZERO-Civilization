@@ -34,14 +34,14 @@ export function processConstruction(){
     if(!entry)continue;
     const {block,next}=entry;
     const blueprint=BLUEPRINTS[job.blueprintId];
-    const workers=crews.filter(c=>c.task===job.id && c.energy>=25);
-    if(!workers.length){if(job.waitReason){delete job.waitReason;changed=true;}if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
+    const worker=crews.find(c=>c.owner===job.owner && c.task===job.id && c.energy>=25);
+    if(!worker){if(job.waitReason){delete job.waitReason;changed=true;}if(job.status!=="waiting_workers"){job.status="waiting_workers";changed=true;}continue;}
     try{
       block.setType(next.type);
       job.progress++;
       job.status=job.progress>=blueprint.blocks.length?"done":"building";
       changed=true;
-      finishWork(crews,workers[0].id,job.status==="done");
+      finishWork(crews,worker.id,job.status==="done");
     }catch(e){console.warn("[ZERO Civ] construction: "+e);}
   }
   if(changed)saveJobs(jobs);
