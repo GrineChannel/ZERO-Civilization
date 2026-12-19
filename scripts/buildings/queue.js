@@ -9,6 +9,14 @@ export function readJobs() {
   let data;
   try{data=JSON.parse(raw);}catch{throw Error("Construction queue unreadable; existing jobs preserved");}
   if(!Array.isArray(data))throw Error("Invalid construction queue; existing jobs preserved");
+  const ids=new Set();
+  for(const job of data){
+    if(!job||["id","owner","blueprintId","dimension"].some(k=>typeof job[k]!=="string"||!job[k].length)||
+       ["x","y","z","progress"].some(k=>!Number.isSafeInteger(job[k]))||job.progress<0||
+       !["queued","waiting_workers","building","done","blocked"].includes(job.status)||ids.has(job.id))
+      throw Error("Invalid construction job; existing jobs preserved");
+    ids.add(job.id);
+  }
   return data;
 }
 export function saveJobs(jobs) {world.setDynamicProperty(KEY,JSON.stringify(jobs));}
