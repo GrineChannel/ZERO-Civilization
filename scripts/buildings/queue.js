@@ -26,7 +26,18 @@ export function clearCompletedJobs(owner) {
   if(removed)saveJobs(remaining);
   return removed;
 }
-export function saveJobs(jobs) {world.setDynamicProperty(KEY,JSON.stringify(jobs));}
+// Internal UTF-8 budgets leave room for runtime diagnostics on queued jobs.
+function encodeJobs(jobs,limit=30000){
+  const raw=JSON.stringify(jobs);
+  let bytes=0;
+  for(const char of raw){
+    const cp=char.codePointAt(0);
+    bytes+=cp<=0x7f?1:cp<=0x7ff?2:cp<=0xffff?3:4;
+  }
+  if(bytes>limit)throw Error("Construction storage budget exceeded; use !civ clearjobs");
+  return raw;
+}
+export function saveJobs(jobs) {world.setDynamicProperty(KEY,encodeJobs(jobs));}
 function readResourceMap(){
  const raw=world.getDynamicProperty(RESOURCE_KEY);
  if(raw===undefined)return {};
@@ -66,11 +77,13 @@ export function enqueue(player,blueprintId) {
   const x=Math.floor(p.x)+3,z=Math.floor(p.z)+3,y=Math.floor(p.y)-1;
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
   const job={id:Date.now().toString(36)+Math.floor(Math.random()*10000),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
+  jobs.push(job);
+  const encodedJobs=encodeJobs(jobs,24000);
   // Charge only after validation.
   for(const [key,cost] of Object.entries(blueprint.costs)) stock[key]-=cost;
   all[player.id]=stock;
   world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
-  jobs.push(job);saveJobs(jobs);
+  world.setDynamicProperty(KEY,encodedJobs);
   return job;
 }
 
