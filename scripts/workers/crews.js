@@ -48,9 +48,10 @@ export function assignCrews(jobs) {
   if(changed) save(crews);
   return crews;
 }
-export function finishWork(crews,crewId) {
+export function finishWork(crews,crewId,completed=false) {
   const c=crews.find(c=>c.id===crewId);
   if(!c)return;
+  if(completed)c.task=null;
   c.energy=Math.max(0,c.energy-4);
   c.xp++;
   if(c.xp>=c.skill*30 && c.skill<10){c.xp=0;c.skill++;}
