@@ -3,19 +3,40 @@ import { BLUEPRINTS } from "./blueprints.js";
 const KEY="zero:civ:build_jobs";
 const RESOURCE_KEY="zero:civ:resources";
 
+function validateJobs(data){
+  if(!Array.isArray(data))throw Error("Invalid construction queue; existing jobs preserved");
+  const ids=new Set();
+  for(const job of data){
+    if(!job||["id","owner","blueprintId","dimension"].some(k=>typeof job[k]!=="string"||!job[k].length)||
+       ["x","y","z","progress"].some(k=>!Number.isSafeInteger(job[k]))||job.progress<0||
+       !["queued","waiting_workers","building","done","blocked"].includes(job.status)||ids.has(job.id))
+      throw Error("Invalid construction job; existing jobs preserved");
+    ids.add(job.id);
+  }
+}
 const JOURNAL_KEY="zero:civ:build_pending";
 function recoverPendingBuild(){
   const raw=world.getDynamicProperty(JOURNAL_KEY);
   if(raw===undefined)return;
+  if(typeof raw!=="string")throw Error("Invalid construction journal type; storage preserved");
   let pending;
   try{pending=JSON.parse(raw);}catch{throw Error("Construction journal unreadable; storage preserved");}
   if(!pending||typeof pending.id!=="string"||!pending.id||
      !(pending.previousResources===null||typeof pending.previousResources==="string"))
     throw Error("Invalid construction journal; storage preserved");
+  if(pending.previousResources!==null){
+    let snapshot;
+    try{snapshot=JSON.parse(pending.previousResources);}catch{throw Error("Invalid material snapshot; storage preserved");}
+    if(!snapshot||typeof snapshot!=="object"||Array.isArray(snapshot)||
+       Object.values(snapshot).some(stock=>!stock||typeof stock!=="object"||Array.isArray(stock)||
+         !["wood","stone"].every(key=>Number.isFinite(stock[key])&&stock[key]>=0)))
+      throw Error("Invalid material snapshot; storage preserved");
+  }
   const queueRaw=world.getDynamicProperty(KEY);
+  if(queueRaw!==undefined&&typeof queueRaw!=="string")throw Error("Invalid recovery queue type; storage preserved");
   let jobs;
   try{jobs=queueRaw===undefined?[]:JSON.parse(queueRaw);}catch{throw Error("Cannot recover construction with unreadable queue");}
-  if(!Array.isArray(jobs))throw Error("Cannot recover construction with invalid queue");
+  validateJobs(jobs);
   if(!jobs.some(job=>job&&job.id===pending.id)){
     world.setDynamicProperty(RESOURCE_KEY,pending.previousResources===null?undefined:pending.previousResources);
   }
@@ -29,15 +50,7 @@ export function readJobs() {
   if(typeof raw!=="string")throw Error("Invalid construction queue type; existing jobs preserved");
   let data;
   try{data=JSON.parse(raw);}catch{throw Error("Construction queue unreadable; existing jobs preserved");}
-  if(!Array.isArray(data))throw Error("Invalid construction queue; existing jobs preserved");
-  const ids=new Set();
-  for(const job of data){
-    if(!job||["id","owner","blueprintId","dimension"].some(k=>typeof job[k]!=="string"||!job[k].length)||
-       ["x","y","z","progress"].some(k=>!Number.isSafeInteger(job[k]))||job.progress<0||
-       !["queued","waiting_workers","building","done","blocked"].includes(job.status)||ids.has(job.id))
-      throw Error("Invalid construction job; existing jobs preserved");
-    ids.add(job.id);
-  }
+  validateJobs(data);
   return data;
 }
 export function clearCompletedJobs(owner) {
