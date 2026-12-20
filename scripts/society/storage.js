@@ -29,7 +29,11 @@ export function foundSociety(player,name){
  if(world.getDynamicProperty(PREFIX+player.id)!==undefined)
   throw Error("Civilization data already exists; existing data was preserved");
  const ids=owners();if(ids.length>=MAX_CIVILIZATIONS)throw Error("Civilization limit reached");
- if(!name || name.length>32)throw Error("Name must be 1-32 characters");
+ if(typeof name!=="string")throw Error("Name must be 1-32 characters");
+ name=name.trim().replace(/\s+/g," ");
+ if(!name||name.length>32)throw Error("Name must be 1-32 characters");
+ if(/[\u0000-\u001f\u007f§]/.test(name))
+  throw Error("Name cannot contain control or formatting characters");
  const society=createSociety(player.id,name);
  world.setDynamicProperty(PREFIX+player.id,JSON.stringify(society));
  ids.push(player.id);world.setDynamicProperty(INDEX,JSON.stringify(ids));
