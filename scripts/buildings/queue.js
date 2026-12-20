@@ -109,6 +109,9 @@ function nextJobId(jobs){
 export function enqueue(player,blueprintId) {
   const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,blueprintId)?BLUEPRINTS[blueprintId]:null;
   if(!blueprint) throw Error("Unknown building");
+  if(!blueprint.costs||typeof blueprint.costs!=="object"||Array.isArray(blueprint.costs)||
+     Object.entries(blueprint.costs).some(([key,cost])=>!["wood","stone"].includes(key)||!Number.isSafeInteger(cost)||cost<0))
+    throw Error("Invalid building material costs");
   const jobs=readJobs();
   if(jobs.length>=30){
     const own=jobs.filter(job=>job.owner===player.id);
