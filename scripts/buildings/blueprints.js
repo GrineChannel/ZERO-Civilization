@@ -1,7 +1,7 @@
 // Relative block coordinates. Anchor is the south-west floor corner.
 export const BLUEPRINTS = Object.freeze({
   hut: {
-    title: "Builder Hut", size: [5,4,5],
+    title: "Builder Hut", size: [5,5,5],
     costs: {wood: 36, stone: 8},
     blocks: makeHut()
   }
