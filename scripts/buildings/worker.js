@@ -20,11 +20,12 @@ export function processConstruction(){
     try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{wait(job,"Block unavailable; approach the site and check world bounds");continue;}
     if(!block){wait(job,"Block unavailable; approach the site and check world bounds");continue;}
     try{
+    const isAir=block.isAir,isLiquid=block.isLiquid,typeId=block.typeId;
     if(job.waitReason){delete job.waitReason;changed=true;}
-    if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.blockedReason="Obstruction "+block.typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
+    if(!isAir && !isLiquid && typeId!==next.type){job.blockedReason="Obstruction "+typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
     // Reconcile one already-matching block per job per update.
     // A prior placement may have succeeded before queue persistence failed.
-    if(block.typeId===next.type){
+    if(typeId===next.type){
       job.progress++;
       job.status=job.progress>=blueprint.blocks.length?"done":"building";
       changed=true;
