@@ -19,6 +19,7 @@ export function processConstruction(){
     let block;
     try{const dimension=world.getDimension(job.dimension);block=dimension.getBlock({x:job.x+next.x,y:job.y+next.y,z:job.z+next.z});}catch{wait(job,"Block unavailable; approach the site and check world bounds");continue;}
     if(!block){wait(job,"Block unavailable; approach the site and check world bounds");continue;}
+    try{
     if(job.waitReason){delete job.waitReason;changed=true;}
     if(!block.isAir && !block.isLiquid && block.typeId!==next.type){job.blockedReason="Obstruction "+block.typeId+" at "+(job.x+next.x)+", "+(job.y+next.y)+", "+(job.z+next.z);job.status="blocked";changed=true;continue;}
     // Reconcile one already-matching block per job per update.
@@ -30,6 +31,7 @@ export function processConstruction(){
       continue;
     }
     ready.set(job.id,{block,next});
+    }catch{wait(job,"Block unavailable; approach the site and check world bounds");continue;}
   }
   let crews;
   try{crews=assignCrews(jobs.filter(job=>ready.has(job.id)));}catch(e){
