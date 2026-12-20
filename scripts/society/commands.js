@@ -17,7 +17,15 @@ export function societyCommand(player,args){
  }
  if(args[1]==="events"){
   const s=getSociety(player.id);
-  player.sendMessage(s?(s.events.length?s.events.map(e=>"Day "+e.day+": "+e.text).join("\n"):"No events"):"Found a civilization first");
+  if(!s){player.sendMessage("Found a civilization first");return true;}
+  const page=args[2]===undefined?1:Number(args[2]);
+  const pages=Math.max(1,Math.ceil(s.events.length/10));
+  if(!Number.isSafeInteger(page)||page<1||page>pages){
+   player.sendMessage("Use /scriptevent zero:civ events <page 1-"+pages+">");return true;
+  }
+  const end=s.events.length-(page-1)*10;
+  const events=s.events.slice(Math.max(0,end-10),end);
+  player.sendMessage(events.length?"Events "+page+"/"+pages+"\n"+events.map(e=>"Day "+e.day+": "+e.text).join("\n"):"No events");
   return true;
  }
  return false;
