@@ -5,10 +5,12 @@ Minecraft Bedrock behavior pack for Android. Development prototype; an Android i
 ## Declared compatibility
 
 - Pack version: 0.1.0.
-- Manifest minimum engine: 1.21.40.
+- Manifest minimum engine: 1.21.50.
 - Script dependency: `@minecraft/server` **1.16.0** (stable, not beta).
 - Script entry: `scripts/main.js`.
 - These are manifest declarations, not confirmation that every API has been tested on every game version. Do not substitute the RPG project's beta dependency automatically.
+
+The stable API 1.16.0 maps to Bedrock 1.21.50 in the [official version table](https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/versioning). Bedrock 1.21.43 is below this pack\'s declared minimum; the separate RPG beta configuration does not establish Civilization compatibility.
 
 ## Android installation and first construction
 
