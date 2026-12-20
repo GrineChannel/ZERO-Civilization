@@ -130,6 +130,14 @@ export function enqueue(player,blueprintId) {
     throw Error("Invalid construction coordinates");
   if(!player.dimension||typeof player.dimension.id!=="string"||!player.dimension.id.length)
     throw Error("Player dimension unavailable; try building again");
+  if(!Array.isArray(blueprint.blocks)||!blueprint.blocks.length)
+    throw Error("Building blueprint has no blocks");
+  for(const block of blueprint.blocks){
+    if(!block||!["x","y","z"].every(key=>Number.isSafeInteger(block[key]))||
+       ![x+block.x,y+block.y,z+block.z].every(Number.isSafeInteger)||
+       typeof block.type!=="string"||!block.type.length)
+      throw Error("Invalid building blueprint coordinates or block type");
+  }
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
   const job={id:nextJobId(jobs),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
   jobs.push(job);
