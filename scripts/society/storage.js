@@ -26,8 +26,16 @@ export function getSociety(owner){
  try{const s=JSON.parse(raw);return validSociety(s,owner)?s:null;}catch{return null;}
 }
 export function foundSociety(player,name){
- if(world.getDynamicProperty(PREFIX+player.id)!==undefined)
-  throw Error("Civilization data already exists; existing data was preserved");
+ if(world.getDynamicProperty(PREFIX+player.id)!==undefined){
+  const existing=getSociety(player.id);
+  if(!existing)throw Error("Civilization data already exists; existing data was preserved");
+  const registered=owners();
+  if(registered.includes(player.id))throw Error("Civilization already founded");
+  if(registered.length>=MAX_CIVILIZATIONS)throw Error("Civilization limit reached; saved society preserved");
+  registered.push(player.id);
+  world.setDynamicProperty(INDEX,JSON.stringify(registered));
+  return existing;
+ }
  const ids=owners();if(ids.length>=MAX_CIVILIZATIONS)throw Error("Civilization limit reached");
  if(typeof name!=="string")throw Error("Name must be 1-32 characters");
  name=name.trim().replace(/\s+/g," ");
