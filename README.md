@@ -44,3 +44,13 @@ The hut occupies 5 × 5 × 5 blocks and contains 95 block placements. Builders a
 - Inspect the Content Log after every scenario.
 
 Programmatic checks use simulated Minecraft APIs. They do not replace these in-game tests or establish Android performance.
+
+## Exact 1.16.0 definition audit (2026-12-21)
+
+Inspected the published [@minecraft/server 1.16.0 type archive](https://registry.npmjs.org/@minecraft/server/-/server-1.16.0.tgz), not the latest API documentation.
+
+Confirmed declarations: Dimension.heightRange, Block.isLiquid, Block.setType, World.getDynamicProperty and World.setDynamicProperty (optional value allows deletion).
+
+**Command compatibility blocker:** the archive contains a chatSend usage example in a comment, but does not declare ChatSend events or a chatSend member on WorldBeforeEvents. The current scripts/main.js subscribes to world.beforeEvents.chatSend. Therefore stable 1.16.0 compatibility of the command entry point is not established and must be fixed before claiming a playable stable build. Raising min_engine_version alone does not resolve this.
+
+Next implementation: provide a command entry point supported by the selected stable API, preserving command handlers and player ownership. Do not silently switch to a beta dependency. No Android runtime validation was performed in this audit.
