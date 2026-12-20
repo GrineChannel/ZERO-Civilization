@@ -2,7 +2,28 @@ import { world } from "@minecraft/server";
 import { BLUEPRINTS } from "./blueprints.js";
 const KEY="zero:civ:build_jobs";
 const RESOURCE_KEY="zero:civ:resources";
+
+const JOURNAL_KEY="zero:civ:build_pending";
+function recoverPendingBuild(){
+  const raw=world.getDynamicProperty(JOURNAL_KEY);
+  if(raw===undefined)return;
+  let pending;
+  try{pending=JSON.parse(raw);}catch{throw Error("Construction journal unreadable; storage preserved");}
+  if(!pending||typeof pending.id!=="string"||!pending.id||
+     !(pending.previousResources===null||typeof pending.previousResources==="string"))
+    throw Error("Invalid construction journal; storage preserved");
+  const queueRaw=world.getDynamicProperty(KEY);
+  let jobs;
+  try{jobs=queueRaw===undefined?[]:JSON.parse(queueRaw);}catch{throw Error("Cannot recover construction with unreadable queue");}
+  if(!Array.isArray(jobs))throw Error("Cannot recover construction with invalid queue");
+  if(!jobs.some(job=>job&&job.id===pending.id)){
+    world.setDynamicProperty(RESOURCE_KEY,pending.previousResources===null?undefined:pending.previousResources);
+  }
+  world.setDynamicProperty(JOURNAL_KEY,undefined);
+}
+
 export function readJobs() {
+  recoverPendingBuild();
   const raw=world.getDynamicProperty(KEY);
   if(raw===undefined)return [];
   if(typeof raw!=="string")throw Error("Invalid construction queue type; existing jobs preserved");
@@ -39,6 +60,7 @@ function encodeJobs(jobs,limit=30000){
 }
 export function saveJobs(jobs) {world.setDynamicProperty(KEY,encodeJobs(jobs));}
 function readResourceMap(){
+ recoverPendingBuild();
  const raw=world.getDynamicProperty(RESOURCE_KEY);
  if(raw===undefined)return {};
  if(typeof raw!=="string")throw Error("Invalid material storage type; existing stock preserved");
@@ -83,16 +105,17 @@ export function enqueue(player,blueprintId) {
   // Charge only after validation.
   for(const [key,cost] of Object.entries(blueprint.costs)) stock[key]-=cost;
   all[player.id]=stock;
-  world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
-  try{world.setDynamicProperty(KEY,encodedJobs);}
-  catch(error){
-    try{world.setDynamicProperty(RESOURCE_KEY,previousResources);}
-    catch(rollbackError){
-      console.warn("[ZERO Civ] material rollback failed: "+rollbackError);
-      throw Error("Construction save and material refund failed; inspect world storage before retrying");
-    }
+  world.setDynamicProperty(JOURNAL_KEY,JSON.stringify({id:job.id,previousResources:previousResources??null}));
+  try{
+    world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
+    world.setDynamicProperty(KEY,encodedJobs);
+  }catch(error){
+    try{recoverPendingBuild();}
+    catch{throw Error("Construction interrupted; recovery pending before further storage access");}
     throw Error("Construction was not saved; materials restored: "+String(error));
   }
+  // If cleanup fails, the saved job identifies this as a committed operation.
+  world.setDynamicProperty(JOURNAL_KEY,undefined);
   return job;
 }
 
