@@ -54,3 +54,7 @@ Confirmed declarations: Dimension.heightRange, Block.isLiquid, Block.setType, Wo
 **Command compatibility blocker:** the archive contains a chatSend usage example in a comment, but does not declare ChatSend events or a chatSend member on WorldBeforeEvents. The current scripts/main.js subscribes to world.beforeEvents.chatSend. Therefore stable 1.16.0 compatibility of the command entry point is not established and must be fixed before claiming a playable stable build. Raising min_engine_version alone does not resolve this.
 
 Next implementation: provide a command entry point supported by the selected stable API, preserving command handlers and player ownership. Do not silently switch to a beta dependency. No Android runtime validation was performed in this audit.
+
+## Stable command entry point
+
+Use player-issued `/scriptevent zero:civ start`, `/scriptevent zero:civ recruit`, `/scriptevent zero:civ build hut` and `/scriptevent zero:civ jobs`. Every existing `!civ <arguments>` handler is available as `/scriptevent zero:civ <arguments>`. The slash command requires Minecraft command permission/cheats. Events without a player source are ignored. Chat shortcuts are registered only when that optional event exists. This resolves the unguarded chat subscription identified in the audit above; in-game Android acceptance remains pending.
