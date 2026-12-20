@@ -7,8 +7,8 @@ export function societyCommand(player,args){
   return true;
  }
  if(args[1]==="society"){
-  const s=getSociety(player.id);
-  if(!s){player.sendMessage("§eUse !civ found <name>");return true;}
+  const s=getSociety(player.id,true);
+  if(!s){player.sendMessage("§eUse /scriptevent zero:civ found <name>");return true;}
   player.sendMessage("§6"+s.name+" §7Day "+s.day+" | Population "+totalPopulation(s)+
    " (children "+s.population.children+", adults "+s.population.adults+", elders "+s.population.elders+
    ") | Food "+s.food+" | Housing "+s.housing+" | Morale "+s.morale+
@@ -16,7 +16,7 @@ export function societyCommand(player,args){
   return true;
  }
  if(args[1]==="events"){
-  const s=getSociety(player.id);
+  const s=getSociety(player.id,true);
   if(!s){player.sendMessage("Found a civilization first");return true;}
   const page=args[2]===undefined?1:Number(args[2]);
   const pages=Math.max(1,Math.ceil(s.events.length/10));
