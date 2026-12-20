@@ -15,10 +15,8 @@ import {processConstruction} from "./buildings/worker.js";
 import {recruit,crewStatus} from "./workers/crews.js";
 system.runInterval(processConstruction,20);
 system.runInterval(tickSocieties,1200);
-world.beforeEvents.chatSend.subscribe(event=>{
-  if(!/^!civ(?:\s|$)/.test(event.message))return;
-  event.cancel=true;
-  const player=event.sender,args=event.message.trim().split(/\s+/);
+function dispatchCommand(player,message){
+  const args=message.trim().split(/\s+/);
   system.run(()=>{
     try{
       if(societyCommand(player,args))return;
@@ -51,4 +49,18 @@ world.beforeEvents.chatSend.subscribe(event=>{
       }else player.sendMessage("§6!civ found <name> | society | events | politics | government | laws | law | claim | land | economy | market | enterprise | trade | army | recruitarmy | doctrine | diplomacy | civs | propose | accept | reject | relations | breaktreaty | research | institution | technologies | focus | education | specialists | train | mentor | families | house | relative | heir | marry | succession | dynasty | start | recruit | crew | build hut | jobs | resume <job-id> | clearjobs | stock");
     }catch(e){player.sendMessage("§c"+String(e));}
   });
+}
+
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id!=="zero:civ")return;
+  const player=event.sourceEntity;
+  if(!player||player.typeId!=="minecraft:player")return;
+  dispatchCommand(player,"!civ "+event.message);
+});
+// Preserve chat convenience only on runtimes exposing the optional event.
+const chat=world.beforeEvents.chatSend;
+if(chat&&typeof chat.subscribe==="function")chat.subscribe(event=>{
+  if(!/^!civ(?:\s|$)/.test(event.message))return;
+  event.cancel=true;
+  dispatchCommand(event.sender,event.message);
 });
