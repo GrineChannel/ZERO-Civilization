@@ -38,7 +38,9 @@ function recoverPendingBuild(){
   try{jobs=queueRaw===undefined?[]:JSON.parse(queueRaw);}catch{throw Error("Cannot recover construction with unreadable queue");}
   validateJobs(jobs);
   if(!jobs.some(job=>job&&job.id===pending.id)){
-    world.setDynamicProperty(RESOURCE_KEY,pending.previousResources===null?undefined:pending.previousResources);
+    const previous=pending.previousResources===null?undefined:pending.previousResources;
+    if(world.getDynamicProperty(RESOURCE_KEY)!==previous)
+      world.setDynamicProperty(RESOURCE_KEY,previous);
   }
   world.setDynamicProperty(JOURNAL_KEY,undefined);
 }
