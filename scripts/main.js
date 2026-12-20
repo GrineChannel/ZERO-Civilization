@@ -17,8 +17,11 @@ system.runInterval(processConstruction,20);
 system.runInterval(tickSocieties,1200);
 function dispatchCommand(player,message){
   const args=message.trim().split(/\s+/);
+  const playerId=player.id;
   system.run(()=>{
     try{
+      player=world.getAllPlayers().find(candidate=>candidate.id===playerId);
+      if(!player)return;
       if(societyCommand(player,args))return;
       if(politicsCommand(player,args))return;
       if(territoryCommand(player,args))return;
@@ -47,7 +50,10 @@ function dispatchCommand(player,message){
       }else if(args[1]==="stock"){
         const r=resources(player.id);player.sendMessage("Wood: "+r.wood+" | Stone: "+r.stone);
       }else player.sendMessage("§6!civ found <name> | society | events | politics | government | laws | law | claim | land | economy | market | enterprise | trade | army | recruitarmy | doctrine | diplomacy | civs | propose | accept | reject | relations | breaktreaty | research | institution | technologies | focus | education | specialists | train | mentor | families | house | relative | heir | marry | succession | dynasty | start | recruit | crew | build hut | jobs | resume <job-id> | clearjobs | stock");
-    }catch(e){player.sendMessage("§c"+String(e));}
+    }catch(e){
+      try{if(player)player.sendMessage("§c"+String(e));}
+      catch{console.warn("[ZERO Civ] command failed after player disconnected: "+String(e));}
+    }
   });
 }
 
