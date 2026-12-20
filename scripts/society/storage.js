@@ -20,10 +20,16 @@ function validSociety(s,owner){
  return object(s.policy)&&number(s.policy.tax)&&number(s.policy.foodPriority)
   &&object(s.culture)&&number(s.culture.tradition)&&number(s.culture.openness)&&Array.isArray(s.events);
 }
-export function getSociety(owner){
+export function getSociety(owner,strict=false){
  const raw=world.getDynamicProperty(PREFIX+owner);
- if(typeof raw!=="string")return null;
- try{const s=JSON.parse(raw);return validSociety(s,owner)?s:null;}catch{return null;}
+ if(raw===undefined)return null;
+ let society;
+ if(typeof raw==="string"){
+  try{society=JSON.parse(raw);}catch{}
+ }
+ if(validSociety(society,owner))return society;
+ if(strict===true)throw Error("Civilization save is unreadable or invalid; existing data preserved");
+ return null;
 }
 export function foundSociety(player,name){
  if(world.getDynamicProperty(PREFIX+player.id)!==undefined){
