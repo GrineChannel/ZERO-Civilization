@@ -123,7 +123,13 @@ export function enqueue(player,blueprintId) {
     if(stock[key]<cost) throw Error("Insufficient "+key);
   }
   const p=player.location;
+  if(!p||!["x","y","z"].every(key=>Number.isFinite(p[key])))
+    throw Error("Player position unavailable; try building again");
   const x=Math.floor(p.x)+3,z=Math.floor(p.z)+3,y=Math.floor(p.y)-1;
+  if(![x,y,z].every(Number.isSafeInteger))
+    throw Error("Invalid construction coordinates");
+  if(!player.dimension||typeof player.dimension.id!=="string"||!player.dimension.id.length)
+    throw Error("Player dimension unavailable; try building again");
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
   const job={id:nextJobId(jobs),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
   jobs.push(job);
