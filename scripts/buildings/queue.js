@@ -132,11 +132,17 @@ export function enqueue(player,blueprintId) {
     throw Error("Player dimension unavailable; try building again");
   if(!Array.isArray(blueprint.blocks)||!blueprint.blocks.length)
     throw Error("Building blueprint has no blocks");
+  let height;
+  try{height=player.dimension.heightRange;}catch{throw Error("Dimension height unavailable; try building again");}
+  if(!height||!Number.isSafeInteger(height.min)||!Number.isSafeInteger(height.max)||height.min>=height.max)
+    throw Error("Dimension height unavailable; try building again");
   for(const block of blueprint.blocks){
     if(!block||!["x","y","z"].every(key=>Number.isSafeInteger(block[key]))||
        ![x+block.x,y+block.y,z+block.z].every(Number.isSafeInteger)||
        typeof block.type!=="string"||!block.type.length)
       throw Error("Invalid building blueprint coordinates or block type");
+    if(y+block.y<height.min||y+block.y>=height.max)
+      throw Error("Building exceeds dimension height; choose a different elevation");
   }
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
   const job={id:nextJobId(jobs),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
