@@ -99,6 +99,13 @@ export function grantStarterResources(player) {
   world.setDynamicProperty(RESOURCE_KEY,JSON.stringify(all));
   return true;
 }
+function nextJobId(jobs){
+  const used=new Set(jobs.map(job=>job.id));
+  const base=Date.now().toString(36)+"-"+Math.floor(Math.random()*10000).toString(36);
+  let id=base,suffix=0;
+  while(used.has(id))id=base+"-"+(++suffix).toString(36);
+  return id;
+}
 export function enqueue(player,blueprintId) {
   const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,blueprintId)?BLUEPRINTS[blueprintId]:null;
   if(!blueprint) throw Error("Unknown building");
@@ -113,7 +120,7 @@ export function enqueue(player,blueprintId) {
   const p=player.location;
   const x=Math.floor(p.x)+3,z=Math.floor(p.z)+3,y=Math.floor(p.y)-1;
   for(const job of jobs) if(job.dimension===player.dimension.id && Math.abs(job.x-x)<8 && Math.abs(job.z-z)<8) throw Error("Another job nearby");
-  const job={id:Date.now().toString(36)+Math.floor(Math.random()*10000),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
+  const job={id:nextJobId(jobs),owner:player.id,blueprintId,dimension:player.dimension.id,x,y,z,progress:0,status:"queued"};
   jobs.push(job);
   const encodedJobs=encodeJobs(jobs,24000);
   const previousResources=world.getDynamicProperty(RESOURCE_KEY);
