@@ -110,7 +110,12 @@ export function enqueue(player,blueprintId) {
   const blueprint=Object.prototype.hasOwnProperty.call(BLUEPRINTS,blueprintId)?BLUEPRINTS[blueprintId]:null;
   if(!blueprint) throw Error("Unknown building");
   const jobs=readJobs();
-  if(jobs.length>=30) throw Error("Construction queue full");
+  if(jobs.length>=30){
+    const own=jobs.filter(job=>job.owner===player.id);
+    const completed=own.filter(job=>job.status==="done").length;
+    throw Error("World construction queue full ("+jobs.length+"/30). Your jobs: "+own.length+
+      "; your completed jobs: "+completed+(completed?". Use !civ clearjobs to free them.":". Wait for space; completed records must be cleared by their owners."));
+  }
   const all=readResourceMap();
   const stock=all[player.id]||{wood:0,stone:0};
   for(const [key,cost] of Object.entries(blueprint.costs)) {
